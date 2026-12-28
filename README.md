@@ -1,13 +1,16 @@
 # koha-api-spec
 
 What every Koha Solutions client for Koha's REST API must do, whatever its language. The clients copy these files and test against them:
-[Python](https://github.com/kohasolutions/koha-api-client), TypeScript and PHP.
+[Python](https://github.com/kohasolutions/koha-api-client), [TypeScript](https://github.com/kohasolutions/koha-api-client-js) and [PHP](https://github.com/kohasolutions/koha-api-client-php).
+
+Looking for an SDK to use? **[Compare the three](COMPARE.md)**, with the same example in each.
 
 | File | What it is |
 |---|---|
 | `cases.json` | calls, the requests each one must send, Koha's answers, and what the caller must get. The answers were captured from Koha 26.11 |
 | `schemas.json` | the fields and types of every record in the API, from Koha's own API description, without its texts |
 | `live/server.pl` | prepares a test Koha for a live test and puts it back |
+| `examples/`, `COMPARE.md` | the same program in each language, and the page that shows them; `tools/compare.mjs` runs them |
 | `live/biblio.json` | the fields of a bibliographic record, which Koha's description leaves out |
 
 ## How to read a case

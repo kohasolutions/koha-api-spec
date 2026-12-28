@@ -1,0 +1,5 @@
+5 Perl best practices / Conway, Damian
+11 CGI programming with Perl / Guelich, Scott.
+13 Programming the Perl DBI / Descartes, Alligator.
+Bennett
+404 Patron not found (/patrons/99999999).

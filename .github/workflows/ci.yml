@@ -1,0 +1,27 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: for file in cases.json schemas.json live/biblio.json; do node -e "JSON.parse(require('fs').readFileSync('$file', 'utf8'))"; done
+      - run: node tools/compare.mjs --check
+      - run: python3 -m py_compile examples/books.py && node --check examples/books.mjs && php -l examples/books.php
+      # Each client tests against a copy of these files; a copy that differs would test something else.
+      - run: |
+          for client in koha-api-client koha-api-client-js koha-api-client-php; do
+            curl -fsSL "https://raw.githubusercontent.com/kohasolutions/$client/main/tests/spec/cases.json" | cmp - cases.json
+            curl -fsSL "https://raw.githubusercontent.com/kohasolutions/$client/main/tests/live/server.pl" | cmp - live/server.pl
+          done
