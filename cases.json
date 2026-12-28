@@ -1742,6 +1742,44 @@
    }
   },
   {
+   "name": "refusal: a missing permission, any of a list",
+   "do": {
+    "call": "get",
+    "path": "/patrons"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons"
+     },
+     "answer": {
+      "status": 403,
+      "headers": {},
+      "body": {
+       "error": "Authorization failure. Missing required permission(s).",
+       "required_permissions": [
+        {
+         "acquisition": [
+          "vendors_manage",
+          "marc_order_manage"
+         ]
+        },
+        {
+         "erm": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "patron may not do this",
+    "fix": "needs the permission: acquisition (vendors_manage or marc_order_manage) or erm.",
+    "status": 403
+   }
+  },
+  {
    "name": "refusal: a missing permission, not in a list",
    "do": {
     "call": "get",

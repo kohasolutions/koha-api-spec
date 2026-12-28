@@ -7,9 +7,10 @@
 #   ["pref", NAME, VALUE]   changes one of the REST settings
 #   ["teardown"]            removes what setup created and restores the settings
 # When the input ends without a teardown (the test was stopped), it does the teardown by itself.
-# Its first argument is a marker of three capital letters, such as KAC, one for each SDK: everything it creates carries it, so that
-# the tests of two languages can run at the same time. It never touches a row it did not create.
+# Its first argument is a marker of three capital letters, such as KAC, one for each SDK: everything it creates carries it. It never
+# touches a row it did not create. Two tests at once would change each other's settings, so a second one waits for the first to end.
 use Modern::Perl;
+use Fcntl qw( :flock );
 use JSON qw( encode_json decode_json );
 use C4::Context;
 use C4::Biblio qw( AddBiblio DelBiblio );
@@ -121,6 +122,8 @@ if ( $action eq 'pref' ) {
 }
 
 $| = 1;
+open my $lock, '>>', '/tmp/koha-client-live-test.lock' or die "cannot open the lock: $!\n";
+flock $lock, LOCK_EX or die "cannot lock: $!\n";
 $SIG{$_} = 'IGNORE' for qw( INT TERM HUP PIPE );
 while ( my $line = <STDIN> ) {
     my $answer = eval { { ok => run( @{ decode_json($line) } ) } } || { error => "$@" };
