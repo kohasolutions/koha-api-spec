@@ -476,6 +476,181 @@
    }
   },
   {
+   "name": "a list whose number of rows Koha does not tell is read to its end",
+   "do": {
+    "on": "patrons",
+    "call": "list"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "1",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "rows": [
+       1,
+       100
+      ]
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "2",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "rows": [
+       101,
+       200
+      ]
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "3",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "rows": [
+       201,
+       250
+      ]
+     }
+    }
+   ],
+   "gives": {
+    "rows": [
+     1,
+     250
+    ]
+   }
+  },
+  {
+   "name": "such a list with a full last page",
+   "do": {
+    "on": "patrons",
+    "call": "list"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "1",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "rows": [
+       1,
+       100
+      ]
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "2",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "body": []
+     }
+    }
+   ],
+   "gives": {
+    "rows": [
+     1,
+     100
+    ]
+   }
+  },
+  {
+   "name": "a list that has no pages gives every row once",
+   "do": {
+    "on": "patrons",
+    "call": "list"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "1",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "rows": [
+       1,
+       100
+      ]
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "2",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "rows": [
+       1,
+       100
+      ]
+     }
+    }
+   ],
+   "gives": {
+    "rows": [
+     1,
+     100
+    ]
+   }
+  },
+  {
    "name": "an empty list",
    "do": {
     "on": "patrons",
