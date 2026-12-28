@@ -1,0 +1,173 @@
+{
+ "about": "GET /biblios of Koha 26.11.00, 2026-12-28: names and types only. Koha's API description has no shape for it.",
+ "fields": {
+  "abstract": [
+   "string",
+   "null"
+  ],
+  "age_restriction": [
+   "string",
+   "null"
+  ],
+  "author": [
+   "string",
+   "null"
+  ],
+  "biblio_id": "integer",
+  "cn_class": [
+   "string",
+   "null"
+  ],
+  "cn_item": [
+   "string",
+   "null"
+  ],
+  "cn_sort": [
+   "string",
+   "null"
+  ],
+  "cn_source": [
+   "string",
+   "null"
+  ],
+  "cn_suffix": [
+   "string",
+   "null"
+  ],
+  "collection_issn": [
+   "string",
+   "null"
+  ],
+  "collection_title": [
+   "string",
+   "null"
+  ],
+  "collection_volume": [
+   "string",
+   "null"
+  ],
+  "copyright_date": [
+   "integer",
+   "null"
+  ],
+  "creation_date": [
+   "string",
+   "null"
+  ],
+  "ean": [
+   "string",
+   "null"
+  ],
+  "edition_statement": [
+   "string",
+   "null"
+  ],
+  "framework_id": [
+   "string",
+   "null"
+  ],
+  "illustrations": [
+   "string",
+   "null"
+  ],
+  "isbn": [
+   "string",
+   "null"
+  ],
+  "issn": [
+   "string",
+   "null"
+  ],
+  "item_type": [
+   "string",
+   "null"
+  ],
+  "lc_control_number": [
+   "string",
+   "null"
+  ],
+  "material_size": [
+   "string",
+   "null"
+  ],
+  "medium": [
+   "string",
+   "null"
+  ],
+  "notes": [
+   "string",
+   "null"
+  ],
+  "number": [
+   "string",
+   "null"
+  ],
+  "opac_suppressed": "boolean",
+  "pages": [
+   "string",
+   "null"
+  ],
+  "part_name": [
+   "string",
+   "null"
+  ],
+  "part_number": [
+   "string",
+   "null"
+  ],
+  "publication_place": [
+   "string",
+   "null"
+  ],
+  "publication_year": [
+   "string",
+   "null"
+  ],
+  "publisher": [
+   "string",
+   "null"
+  ],
+  "serial": "boolean",
+  "serial_total_issues": [
+   "integer",
+   "string",
+   "null"
+  ],
+  "series_title": [
+   "string",
+   "null"
+  ],
+  "subtitle": [
+   "string",
+   "null"
+  ],
+  "timestamp": [
+   "string",
+   "null"
+  ],
+  "title": [
+   "string",
+   "null"
+  ],
+  "uniform_title": [
+   "string",
+   "null"
+  ],
+  "url": [
+   "string",
+   "null"
+  ],
+  "volume": [
+   "string",
+   "null"
+  ],
+  "volume_date": [
+   "string",
+   "null"
+  ],
+  "volume_description": [
+   "string",
+   "null"
+  ]
+ }
+}

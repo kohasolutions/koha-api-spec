@@ -1,0 +1,1775 @@
+{
+ "rows": "rows [1, 3] stands for [{\"patron_id\": 1}, {\"patron_id\": 2}, {\"patron_id\": 3}]",
+ "cases": [
+  {
+   "name": "the path may be written libraries",
+   "do": {
+    "call": "get",
+    "path": "libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries",
+      "headers": {
+       "Authorization": "Bearer token1",
+       "Accept": "application/json"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "body": [
+       {
+        "library_id": "CPL"
+       }
+      ]
+     }
+    }
+   ],
+   "gives": [
+    {
+     "library_id": "CPL"
+    }
+   ]
+  },
+  {
+   "name": "the path may be written /libraries",
+   "do": {
+    "call": "get",
+    "path": "/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries",
+      "headers": {
+       "Authorization": "Bearer token1",
+       "Accept": "application/json"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "body": [
+       {
+        "library_id": "CPL"
+       }
+      ]
+     }
+    }
+   ],
+   "gives": [
+    {
+     "library_id": "CPL"
+    }
+   ]
+  },
+  {
+   "name": "the path may be written /api/v1/libraries",
+   "do": {
+    "call": "get",
+    "path": "/api/v1/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries",
+      "headers": {
+       "Authorization": "Bearer token1",
+       "Accept": "application/json"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "body": [
+       {
+        "library_id": "CPL"
+       }
+      ]
+     }
+    }
+   ],
+   "gives": [
+    {
+     "library_id": "CPL"
+    }
+   ]
+  },
+  {
+   "name": "another server's address is refused: https://evil.example.org/x",
+   "do": {
+    "call": "get",
+    "path": "https://evil.example.org/x"
+   },
+   "server": [],
+   "fails": {
+    "reason": "path only",
+    "status": null
+   },
+   "signIns": 0
+  },
+  {
+   "name": "another server's address is refused: //evil.example.org/x",
+   "do": {
+    "call": "get",
+    "path": "//evil.example.org/x"
+   },
+   "server": [],
+   "fails": {
+    "reason": "path only",
+    "status": null
+   },
+   "signIns": 0
+  },
+  {
+   "name": "parameters: numbers, true, an object, nothing",
+   "do": {
+    "call": "get",
+    "path": "/x",
+    "params": {
+     "n": 5,
+     "yes": true,
+     "no": false,
+     "q": {
+      "a": 1
+     },
+     "left_out": null
+    }
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/x",
+      "query": {
+       "n": "5",
+       "yes": "true",
+       "no": "false",
+       "q": {
+        "json": {
+         "a": 1
+        }
+       }
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "body": []
+     }
+    }
+   ],
+   "gives": []
+  },
+  {
+   "name": "letters outside ASCII and signs arrive unchanged",
+   "do": {
+    "call": "get",
+    "path": "/x",
+    "params": {
+     "name": "اردو & é+%"
+    }
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/x",
+      "query": {
+       "name": "اردو & é+%"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "body": []
+     }
+    }
+   ],
+   "gives": []
+  },
+  {
+   "name": "an ID cannot reach another endpoint",
+   "do": {
+    "on": "patrons",
+    "call": "get",
+    "id": "1/account?x=1"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons/1%2Faccount%3Fx%3D1",
+      "query": {}
+     },
+     "answer": {
+      "status": 404,
+      "headers": {},
+      "body": {
+       "error": "Patron not found",
+       "error_code": "not_found"
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "Patron not found",
+    "status": 404
+   }
+  },
+  {
+   "name": "one record with embedded records",
+   "do": {
+    "on": "patrons",
+    "call": "get",
+    "id": 7,
+    "embed": "library,extended_attributes"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons/7",
+      "headers": {
+       "x-koha-embed": "library,extended_attributes"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "body": {
+       "patron_id": 7
+      }
+     }
+    }
+   ],
+   "gives": {
+    "patron_id": 7
+   }
+  },
+  {
+   "name": "post sends JSON",
+   "do": {
+    "call": "post",
+    "path": "/holds",
+    "body": {
+     "patron_id": 1,
+     "notes": "ادب"
+    }
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "POST",
+      "path": "/holds",
+      "headers": {
+       "Content-Type": "application/json"
+      },
+      "body": {
+       "patron_id": 1,
+       "notes": "ادب"
+      }
+     },
+     "answer": {
+      "status": 201,
+      "headers": {},
+      "body": {
+       "hold_id": 7
+      }
+     }
+    }
+   ],
+   "gives": {
+    "hold_id": 7
+   }
+  },
+  {
+   "name": "put sends JSON",
+   "do": {
+    "call": "put",
+    "path": "/patrons/1",
+    "body": {
+     "surname": "Khan"
+    }
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "PUT",
+      "path": "/patrons/1",
+      "body": {
+       "surname": "Khan"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "body": {
+       "patron_id": 1
+      }
+     }
+    }
+   ],
+   "gives": {
+    "patron_id": 1
+   }
+  },
+  {
+   "name": "an empty answer is nothing",
+   "do": {
+    "call": "delete",
+    "path": "/holds/7"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "DELETE",
+      "path": "/holds/7"
+     },
+     "answer": {
+      "status": 204,
+      "headers": {},
+      "body": null
+     }
+    }
+   ],
+   "gives": null
+  },
+  {
+   "name": "a list gives every row once, page by page, in a fixed order",
+   "do": {
+    "on": "patrons",
+    "call": "list"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "1",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "250"
+      },
+      "rows": [
+       1,
+       100
+      ]
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "2",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "250"
+      },
+      "rows": [
+       101,
+       200
+      ]
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "3",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "250"
+      },
+      "rows": [
+       201,
+       250
+      ]
+     }
+    }
+   ],
+   "gives": {
+    "rows": [
+     1,
+     250
+    ]
+   }
+  },
+  {
+   "name": "a last page that is exactly full is the last request",
+   "do": {
+    "on": "patrons",
+    "call": "list"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "1",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "200"
+      },
+      "rows": [
+       1,
+       100
+      ]
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "2",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "200"
+      },
+      "rows": [
+       101,
+       200
+      ]
+     }
+    }
+   ],
+   "gives": {
+    "rows": [
+     1,
+     200
+    ]
+   }
+  },
+  {
+   "name": "an empty list",
+   "do": {
+    "on": "patrons",
+    "call": "list"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons"
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "0"
+      },
+      "body": []
+     }
+    }
+   ],
+   "gives": []
+  },
+  {
+   "name": "a limit asks for no more than it needs",
+   "do": {
+    "on": "patrons",
+    "call": "list",
+    "limit": 5
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "5",
+       "_page": "1",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "250"
+      },
+      "rows": [
+       1,
+       5
+      ]
+     }
+    }
+   ],
+   "gives": {
+    "rows": [
+     1,
+     5
+    ]
+   }
+  },
+  {
+   "name": "a limit above one page",
+   "do": {
+    "on": "patrons",
+    "call": "list",
+    "limit": 150
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "1",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "250"
+      },
+      "rows": [
+       1,
+       100
+      ]
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "100",
+       "_page": "2",
+       "_order_by": "+patron_id"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "250"
+      },
+      "rows": [
+       101,
+       200
+      ]
+     }
+    }
+   ],
+   "gives": {
+    "rows": [
+     1,
+     150
+    ]
+   }
+  },
+  {
+   "name": "a limit of none asks nothing",
+   "do": {
+    "on": "patrons",
+    "call": "list",
+    "limit": 0
+   },
+   "server": [],
+   "gives": [],
+   "signIns": 0
+  },
+  {
+   "name": "another order",
+   "do": {
+    "on": "patrons",
+    "call": "list",
+    "orderBy": "-surname",
+    "limit": 1
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "1",
+       "_page": "1",
+       "_order_by": "-surname"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "1"
+      },
+      "rows": [
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "gives": {
+    "rows": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "a field matches the whole value",
+   "do": {
+    "on": "patrons",
+    "call": "list",
+    "limit": 1,
+    "filters": {
+     "surname": "Khan"
+    }
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "1",
+       "_page": "1",
+       "_order_by": "+patron_id",
+       "q": {
+        "json": {
+         "surname": "Khan"
+        }
+       }
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "1"
+      },
+      "rows": [
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "gives": {
+    "rows": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "contains: % _ and \\ are plain characters",
+   "do": {
+    "on": "patrons",
+    "call": "list",
+    "limit": 1,
+    "filters": {
+     "surname": {
+      "contains": "50%_a\\b"
+     }
+    }
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "1",
+       "_page": "1",
+       "_order_by": "+patron_id",
+       "q": {
+        "json": {
+         "surname": {
+          "-like": "%50\\%\\_a\\\\b%"
+         }
+        }
+       }
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "1"
+      },
+      "rows": [
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "gives": {
+    "rows": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "a query and fields must both be true",
+   "do": {
+    "on": "patrons",
+    "call": "list",
+    "limit": 1,
+    "q": {
+     "a": 1
+    },
+    "filters": {
+     "b": null
+    }
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "1",
+       "_page": "1",
+       "_order_by": "+patron_id",
+       "q": {
+        "json": {
+         "-and": [
+          {
+           "a": 1
+          },
+          {
+           "b": null
+          }
+         ]
+        }
+       }
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "1"
+      },
+      "rows": [
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "gives": {
+    "rows": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "a query alone",
+   "do": {
+    "on": "patrons",
+    "call": "list",
+    "limit": 1,
+    "q": {
+     "date": {
+      ">=": "2026-01-01"
+     }
+    }
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "1",
+       "_page": "1",
+       "_order_by": "+patron_id",
+       "q": {
+        "json": {
+         "date": {
+          ">=": "2026-01-01"
+         }
+        }
+       }
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "1"
+      },
+      "rows": [
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "gives": {
+    "rows": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "with embedded records a field names the main record",
+   "do": {
+    "on": "patrons",
+    "call": "list",
+    "limit": 1,
+    "q": {
+     "due": 1
+    },
+    "filters": {
+     "library_id": "CPL",
+     "library.name": "x"
+    },
+    "embed": "library"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "1",
+       "_page": "1",
+       "_order_by": "+patron_id",
+       "q": {
+        "json": {
+         "-and": [
+          {
+           "due": 1
+          },
+          {
+           "me.library_id": "CPL",
+           "library.name": "x"
+          }
+         ]
+        }
+       }
+      },
+      "headers": {
+       "x-koha-embed": "library"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "1"
+      },
+      "rows": [
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "gives": {
+    "rows": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "find gives the first match",
+   "do": {
+    "on": "patrons",
+    "call": "find",
+    "filters": {
+     "cardnumber": "C1"
+    }
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "1",
+       "_page": "1",
+       "_order_by": "+patron_id",
+       "q": {
+        "json": {
+         "cardnumber": "C1"
+        }
+       }
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "3"
+      },
+      "rows": [
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "gives": {
+    "patron_id": 1
+   }
+  },
+  {
+   "name": "find gives nothing when there is no match",
+   "do": {
+    "on": "patrons",
+    "call": "find",
+    "filters": {
+     "cardnumber": "C1"
+    }
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons",
+      "query": {
+       "_per_page": "1",
+       "_page": "1",
+       "_order_by": "+patron_id",
+       "q": {
+        "json": {
+         "cardnumber": "C1"
+        }
+       }
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "X-Total-Count": "0"
+      },
+      "body": []
+     }
+    }
+   ],
+   "gives": null
+  },
+  {
+   "name": "a token the server dropped is renewed once",
+   "do": {
+    "call": "get",
+    "path": "/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries",
+      "headers": {
+       "Authorization": "Bearer token1"
+      }
+     },
+     "answer": {
+      "status": 401,
+      "headers": {},
+      "body": {
+       "error": "Authentication failure."
+      }
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries",
+      "headers": {
+       "Authorization": "Bearer token2"
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "body": [
+       {
+        "library_id": "CPL"
+       }
+      ]
+     }
+    }
+   ],
+   "gives": [
+    {
+     "library_id": "CPL"
+    }
+   ],
+   "signIns": 2
+  },
+  {
+   "name": "a lasting 401 is an error, not a loop",
+   "do": {
+    "call": "get",
+    "path": "/items"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/items"
+     },
+     "answer": {
+      "status": 401,
+      "headers": {},
+      "body": {
+       "error": "Authentication failure."
+      }
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/items"
+     },
+     "answer": {
+      "status": 401,
+      "headers": {},
+      "body": {
+       "error": "Authentication failure."
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "did not accept the sign-in",
+    "status": 401
+   },
+   "signIns": 2
+  },
+  {
+   "name": "a read is repeated when Koha is away for a moment",
+   "do": {
+    "call": "get",
+    "path": "/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 503,
+      "headers": {},
+      "body": {
+       "error": "System is under maintenance."
+      }
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 502,
+      "headers": {},
+      "body": null
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "body": [
+       {
+        "library_id": "CPL"
+       }
+      ]
+     }
+    }
+   ],
+   "gives": [
+    {
+     "library_id": "CPL"
+    }
+   ]
+  },
+  {
+   "name": "a read is given up after three times",
+   "do": {
+    "call": "get",
+    "path": "/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 503,
+      "headers": {},
+      "body": {
+       "error": "System is under maintenance."
+      }
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 503,
+      "headers": {},
+      "body": {
+       "error": "System is under maintenance."
+      }
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 503,
+      "headers": {},
+      "body": {
+       "error": "System is under maintenance."
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "not available right now",
+    "fix": "maintenance",
+    "status": 503
+   }
+  },
+  {
+   "name": "a write is never repeated",
+   "do": {
+    "call": "post",
+    "path": "/holds",
+    "body": {}
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "POST",
+      "path": "/holds"
+     },
+     "answer": {
+      "status": 503,
+      "headers": {},
+      "body": {
+       "error": "System is under maintenance."
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "not available right now",
+    "status": 503
+   }
+  },
+  {
+   "name": "an error inside Koha is not repeated",
+   "do": {
+    "call": "get",
+    "path": "/x"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/x"
+     },
+     "answer": {
+      "status": 500,
+      "headers": {},
+      "body": null
+     }
+    }
+   ],
+   "fails": {
+    "reason": "failed while answering GET /x",
+    "fix": "plack",
+    "status": 500
+   }
+  },
+  {
+   "name": "a redirect is refused, so the key goes nowhere else",
+   "do": {
+    "call": "get",
+    "path": "/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 302,
+      "headers": {
+       "Location": "https://elsewhere.example.org/"
+      },
+      "body": null
+     }
+    }
+   ],
+   "fails": {
+    "reason": "elsewhere.example.org",
+    "status": 302
+   }
+  },
+  {
+   "name": "a web page instead of an answer",
+   "do": {
+    "call": "get",
+    "path": "/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 200,
+      "headers": {
+       "Content-Type": "text/html"
+      },
+      "text": "<html>"
+     }
+    }
+   ],
+   "fails": {
+    "reason": "not as Koha's API"
+   }
+  },
+  {
+   "name": "no sign-in sends no credentials",
+   "do": {
+    "call": "get",
+    "path": "/public/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/public/libraries",
+      "withoutHeaders": [
+       "Authorization"
+      ]
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "body": []
+     }
+    }
+   ],
+   "gives": [],
+   "signIn": "none",
+   "signIns": 0
+  },
+  {
+   "name": "a user name and password",
+   "do": {
+    "call": "get",
+    "path": "/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries",
+      "headers": {
+       "Authorization": "Basic dXNlcjpww6Rzcw=="
+      }
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "body": []
+     }
+    }
+   ],
+   "gives": [],
+   "signIn": "basic",
+   "signIns": 0
+  },
+  {
+   "name": "refusal: API keys are off",
+   "do": {
+    "call": "get",
+    "path": "/x"
+   },
+   "server": [],
+   "fails": {
+    "reason": "does not accept API keys",
+    "fix": "RESTOAuth2ClientCredentials",
+    "status": 400
+   },
+   "token": {
+    "status": 400,
+    "body": {
+     "error": "Unimplemented grant type"
+    }
+   },
+   "signIns": 1
+  },
+  {
+   "name": "refusal: an unknown client ID",
+   "do": {
+    "call": "get",
+    "path": "/x"
+   },
+   "server": [],
+   "fails": {
+    "reason": "does not know this client",
+    "fix": "Manage API keys",
+    "status": 403
+   },
+   "token": {
+    "status": 403,
+    "body": {
+     "error": "unauthorized_client"
+    }
+   },
+   "signIns": 1
+  },
+  {
+   "name": "refusal: a wrong secret",
+   "do": {
+    "call": "get",
+    "path": "/x"
+   },
+   "server": [],
+   "fails": {
+    "reason": "does not know this client",
+    "fix": "Manage API keys",
+    "status": 403
+   },
+   "token": {
+    "status": 403,
+    "body": {
+     "error": "access_denied"
+    }
+   },
+   "signIns": 1
+  },
+  {
+   "name": "refusal: basic sign-in is off",
+   "do": {
+    "call": "get",
+    "path": "/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 401,
+      "headers": {},
+      "body": {
+       "error": "Basic authentication disabled"
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "user name and password",
+    "fix": "RESTBasicAuth",
+    "status": 401
+   },
+   "signIn": "basic",
+   "signIns": 0
+  },
+  {
+   "name": "refusal: a wrong password",
+   "do": {
+    "call": "get",
+    "path": "/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 403,
+      "headers": {},
+      "body": {
+       "error": "Invalid password",
+       "required_permissions": null
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "invalid password",
+    "fix": "",
+    "status": 403
+   },
+   "signIn": "basic",
+   "signIns": 0
+  },
+  {
+   "name": "refusal: the public API wants a sign-in",
+   "do": {
+    "call": "get",
+    "path": "/public/items"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/public/items"
+     },
+     "answer": {
+      "status": 401,
+      "headers": {},
+      "body": {
+       "error": "Authentication failure."
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "wants a sign-in",
+    "fix": "RESTPublicAnonymousRequests",
+    "status": 401
+   },
+   "signIn": "none",
+   "signIns": 0
+  },
+  {
+   "name": "refusal: the public API is off",
+   "do": {
+    "call": "get",
+    "path": "/public/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/public/libraries"
+     },
+     "answer": {
+      "status": 403,
+      "headers": {},
+      "body": {
+       "error": "Configuration prevents the usage of this endpoint by unprivileged users"
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "public API is switched off",
+    "fix": "RESTPublicAPI",
+    "status": 403
+   },
+   "signIn": "none",
+   "signIns": 0
+  },
+  {
+   "name": "refusal: a missing record",
+   "do": {
+    "call": "get",
+    "path": "/patrons/9"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons/9"
+     },
+     "answer": {
+      "status": 404,
+      "headers": {},
+      "body": {
+       "error": "Patron not found",
+       "error_code": "not_found"
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "Patron not found (/patrons/9)",
+    "fix": "",
+    "status": 404
+   }
+  },
+  {
+   "name": "refusal: a path Koha does not have",
+   "do": {
+    "call": "get",
+    "path": "/nosuch"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/nosuch"
+     },
+     "answer": {
+      "status": 404,
+      "headers": {},
+      "body": null
+     }
+    }
+   ],
+   "fails": {
+    "reason": "has no GET /nosuch",
+    "fix": "api.koha-community.org",
+    "status": 404
+   }
+  },
+  {
+   "name": "refusal: a format Koha does not offer",
+   "do": {
+    "call": "get",
+    "path": "/biblios/1"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/biblios/1"
+     },
+     "answer": {
+      "status": 406,
+      "headers": {},
+      "body": [
+       "application/json",
+       "text/plain"
+      ]
+     }
+    }
+   ],
+   "fails": {
+    "reason": "format",
+    "fix": "application/json, text/plain",
+    "status": 406
+   }
+  },
+  {
+   "name": "refusal: a bad parameter",
+   "do": {
+    "call": "get",
+    "path": "/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 400,
+      "headers": {},
+      "body": [
+       {
+        "message": "Malformed query string",
+        "path": "/query/x"
+       }
+      ]
+     }
+    }
+   ],
+   "fails": {
+    "reason": "x: Malformed query string",
+    "fix": "",
+    "status": 400
+   }
+  },
+  {
+   "name": "refusal: a missing field",
+   "do": {
+    "call": "get",
+    "path": "/holds"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/holds"
+     },
+     "answer": {
+      "status": 400,
+      "headers": {},
+      "body": {
+       "errors": [
+        {
+         "message": "Missing property.",
+         "path": "/body/pickup_library_id"
+        }
+       ],
+       "status": 400
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "pickup_library_id: Missing property",
+    "fix": "",
+    "status": 400
+   }
+  },
+  {
+   "name": "refusal: something new",
+   "do": {
+    "call": "get",
+    "path": "/x"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/x"
+     },
+     "answer": {
+      "status": 418,
+      "headers": {},
+      "body": "odd"
+     }
+    }
+   ],
+   "fails": {
+    "reason": "refused GET /x (418)",
+    "fix": "",
+    "status": 418
+   }
+  },
+  {
+   "name": "refusal: a missing permission, one",
+   "do": {
+    "call": "get",
+    "path": "/patrons"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons"
+     },
+     "answer": {
+      "status": 403,
+      "headers": {},
+      "body": {
+       "error": "Authorization failure. Missing required permission(s).",
+       "required_permissions": [
+        {
+         "borrowers": "list_borrowers"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "patron may not do this",
+    "fix": "needs the permission: borrowers (list_borrowers).",
+    "status": 403
+   }
+  },
+  {
+   "name": "refusal: a missing permission, one of two",
+   "do": {
+    "call": "get",
+    "path": "/patrons"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons"
+     },
+     "answer": {
+      "status": 403,
+      "headers": {},
+      "body": {
+       "error": "Authorization failure. Missing required permission(s).",
+       "required_permissions": [
+        {
+         "catalogue": "1"
+        },
+        {
+         "tools": "x"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "patron may not do this",
+    "fix": "needs the permission: catalogue or tools (x).",
+    "status": 403
+   }
+  },
+  {
+   "name": "refusal: a missing permission, not in a list",
+   "do": {
+    "call": "get",
+    "path": "/patrons"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/patrons"
+     },
+     "answer": {
+      "status": 403,
+      "headers": {},
+      "body": {
+       "error": "Authorization failure. Missing required permission(s).",
+       "required_permissions": {
+        "borrowers": "edit_borrowers"
+       }
+      }
+     }
+    }
+   ],
+   "fails": {
+    "reason": "patron may not do this",
+    "fix": "needs the permission: borrowers (edit_borrowers).",
+    "status": 403
+   }
+  }
+ ]
+}
