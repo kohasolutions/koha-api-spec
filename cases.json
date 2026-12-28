@@ -1121,6 +1121,59 @@
    ]
   },
   {
+   "name": "a read is sent again after a 504",
+   "do": {
+    "call": "get",
+    "path": "/libraries"
+   },
+   "server": [
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 504,
+      "headers": {},
+      "body": {
+       "error": "System is under maintenance."
+      }
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 504,
+      "headers": {},
+      "body": null
+     }
+    },
+    {
+     "expect": {
+      "method": "GET",
+      "path": "/libraries"
+     },
+     "answer": {
+      "status": 200,
+      "headers": {},
+      "body": [
+       {
+        "library_id": "CPL"
+       }
+      ]
+     }
+    }
+   ],
+   "gives": [
+    {
+     "library_id": "CPL"
+    }
+   ]
+  },
+  {
    "name": "a read is given up after three times",
    "do": {
     "call": "get",
