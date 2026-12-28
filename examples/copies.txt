@@ -1,0 +1,3 @@
+Client Test Library | KAXITEM1 | checked out, due back 2027-01-02
+Client Test Library | KAXITEM2 | available
+Client Test Library | KAXITEM3 | available

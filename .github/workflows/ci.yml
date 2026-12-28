@@ -18,7 +18,10 @@ jobs:
           node-version: 24
       - run: for file in cases.json schemas.json live/biblio.json; do node -e "JSON.parse(require('fs').readFileSync('$file', 'utf8'))"; done
       - run: node tools/compare.mjs --check
-      - run: python3 -m py_compile examples/books.py && node --check examples/books.mjs && php -l examples/books.php
+      - run: |
+          python3 -m py_compile examples/*.py
+          for file in examples/*.mjs; do node --check "$file"; done
+          for file in examples/*.php; do php -l "$file"; done
       # Each client tests against a copy of these files; a copy that differs would test something else.
       - run: |
           for client in koha-api-client koha-api-client-js koha-api-client-php; do

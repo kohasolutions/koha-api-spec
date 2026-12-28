@@ -25,6 +25,8 @@ You do not write programs? The Python package has a command for you: `koha-api p
 
 All three pass the same [test cases](cases.json), and each was run against a real Koha 26.11 before its release.
 
+More examples, such as a book search for your website: **[what you can show](WHAT-YOU-CAN-SHOW.md)**.
+
 ## One example, three languages
 
 It lists three books, finds a patron by card number, and asks for a patron who does not exist. `KOHA_URL` is the address of the staff interface; how
@@ -116,7 +118,7 @@ try {
 
 ### What each of them prints
 
-<!-- examples/output.txt -->
+<!-- examples/books.txt -->
 
 ```text
 5 Perl best practices / Conway, Damian
